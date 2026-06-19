@@ -1,0 +1,13 @@
+{
+  "name": "pr-deep-review",
+  "version": "1.0.0",
+  "description": "Deep, multi-agent adversarial review of a GitHub pull request: gather PR + conversations, understand the codebase, review across 7 dimensions, adversarially verify every finding, then a final adversarial pass over the whole review. Ships ready-to-post summary + inline comment artifacts.",
+  "author": {
+    "name": "Ryan McPeck",
+    "email": "mcoso.dev@gmail.com"
+  },
+  "homepage": "https://github.com/McOso/pr-deep-review",
+  "repository": "https://github.com/McOso/pr-deep-review",
+  "license": "MIT",
+  "keywords": ["pr-review", "code-review", "workflow", "multi-agent", "github"]
+}

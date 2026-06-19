@@ -1,0 +1,21 @@
+{
+  "name": "claude-pr-tools",
+  "owner": {
+    "name": "Ryan McPeck",
+    "email": "mcoso.dev@gmail.com"
+  },
+  "description": "Claude Code tools for pull-request review.",
+  "plugins": [
+    {
+      "name": "pr-deep-review",
+      "source": "./",
+      "description": "Deep, multi-agent adversarial review of a GitHub pull request, with a final adversarial pass over the whole review. NOTE: the companion workflow must be installed separately — see the repo README.",
+      "displayName": "PR Deep Review",
+      "homepage": "https://github.com/McOso/pr-deep-review",
+      "repository": "https://github.com/McOso/pr-deep-review",
+      "license": "MIT",
+      "keywords": ["pr-review", "code-review", "multi-agent"],
+      "category": "code-review"
+    }
+  ]
+}
