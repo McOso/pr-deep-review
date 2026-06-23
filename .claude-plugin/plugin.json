@@ -1,6 +1,6 @@
 {
   "name": "pr-deep-review",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Deep, multi-agent adversarial review of a GitHub pull request: gather PR + conversations, understand the codebase, review across 7 dimensions, adversarially verify every finding, then a final adversarial pass over the whole review. Ships ready-to-post summary + inline comment artifacts.",
   "author": {
     "name": "Ryan McPeck",
