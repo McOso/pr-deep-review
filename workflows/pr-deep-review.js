@@ -278,7 +278,11 @@ const REVIEW_REPORT_SCHEMA = {
     blockingIssues: { type: 'array', items: { type: 'string' } },
     overallRecommendation: { type: 'string' },
     // Ready-to-post artifacts:
-    summaryComment: { type: 'string' },
+    summaryComment: {
+      type: 'string',
+      description:
+        'Succinct GitHub markdown: one-line merge recommendation, a compact findings table (Severity | Issue | Location), conversation follow-through only if threads exist, a one-line merge gate, and a closing italic automated-review note. No per-finding paragraphs.',
+    },
     inlineComments: {
       type: 'array',
       items: {
@@ -287,7 +291,11 @@ const REVIEW_REPORT_SCHEMA = {
           path: { type: 'string' },
           line: { type: 'number' },
           side: { type: 'string', enum: ['RIGHT', 'LEFT'] },
-          body: { type: 'string' },
+          body: {
+            type: 'string',
+            description:
+              'Succinct structured markdown, in order: bold issue name + severity, then `path:line`, a 1–2 sentence description, a "**Fix:**" line, and an optional code snippet (only when it clarifies the fix).',
+          },
         },
         required: ['path', 'line', 'body'],
       },
@@ -296,8 +304,18 @@ const REVIEW_REPORT_SCHEMA = {
   required: ['confirmedFindings', 'overallRecommendation', 'summaryComment'],
 }
 
+// Succinct, fixed structure for every inline comment body (kept tight on purpose).
+const INLINE_COMMENT_FORMAT =
+  'Each inlineComments[].body MUST be succinct Markdown built from these parts, in this exact order:\n' +
+  '  1. A bold issue name, then the severity, e.g. "**Missing null check on body** · High" (Severity = Critical/High/Medium/Low/Info).\n' +
+  '  2. On the next line, the location as inline code: `path:line`.\n' +
+  '  3. A blank line, then a 1–2 sentence light description of the issue.\n' +
+  '  4. A blank line, then a line starting with "**Fix:** " giving the recommended solution in 1–2 sentences.\n' +
+  '  5. Optionally, a fenced code snippet — include it ONLY when it makes the fix clearer.\n' +
+  'Keep each part tight: no multi-paragraph prose, no extra headings, no boilerplate, no automated-review footer on inline comments. Omit the snippet when the written fix is self-explanatory.'
+
 const reviewReport = await agent(
-  `Synthesize the final PR #${PR} review report from these dual-lens-verified findings. Keep a finding as CONFIRMED only if its reproduce lens is not "refuted" and (when present) its materiality lens supports raising it. Dedupe overlapping findings across dimensions and sort by severity. Put refuted/non-issue items in refutedOrNonIssues with a one-line why. Fill conversationFollowThrough (one row per existing review thread, if any). Give clear testAssessment and docsAssessment, list blockingIssues, and an overallRecommendation (approve / approve-with-nits / request-changes) with reasoning. Reflect the PR's reviewDecision (${gather.prMeta?.reviewDecision || 'unknown'}) if it gates merge.\n\nAlso produce READY-TO-POST artifacts:\n- summaryComment: a complete GitHub markdown comment body (recommendation, a findings table by severity, conversation follow-through, any notable refutation, and the merge gate). End with a one-line note that it was produced by an automated multi-agent review.\n- inlineComments: an array of {path (repo-relative), line (a line number that exists on the RIGHT/added side of the diff at ${gather.diffPath || DIFF_PATH}), side:'RIGHT', body (concise, actionable, with the suggested fix)} for findings that map to a specific changed line. OMIT from inlineComments any finding whose location is not an added/changed line in the diff (those live only in summaryComment). Verify each chosen line is actually present in the diff hunks before including it.\n\nVerified findings:\n${JSON.stringify(allVerified)}\n\nRepo map:\n${JSON.stringify(repoMap)}`,
+  `Synthesize the final PR #${PR} review report from these dual-lens-verified findings. Keep a finding as CONFIRMED only if its reproduce lens is not "refuted" and (when present) its materiality lens supports raising it. Dedupe overlapping findings across dimensions and sort by severity. Put refuted/non-issue items in refutedOrNonIssues with a one-line why. Fill conversationFollowThrough (one row per existing review thread, if any). Give clear testAssessment and docsAssessment, list blockingIssues, and an overallRecommendation (approve / approve-with-nits / request-changes) with reasoning. Reflect the PR's reviewDecision (${gather.prMeta?.reviewDecision || 'unknown'}) if it gates merge.\n\nAlso produce SUCCINCT, ready-to-post artifacts:\n- summaryComment: a succinct GitHub markdown comment — lead with a one-line merge recommendation, then a compact findings table (columns: Severity | Issue | Location), then conversation follow-through ONLY if there are existing threads, then a one-line merge gate. No long prose or per-finding paragraphs — the table plus the inline comments carry the detail. End with a single italic line noting it was produced by an automated multi-agent review.\n- inlineComments: an array of {path (repo-relative), line (a line number that exists on the RIGHT/added side of the diff at ${gather.diffPath || DIFF_PATH}), side:'RIGHT', body} for findings that map to a specific changed line. OMIT any finding whose location is not an added/changed line in the diff (those live only in summaryComment), and verify each chosen line is actually present in the diff hunks before including it.\n  ${INLINE_COMMENT_FORMAT}\n\nVerified findings:\n${JSON.stringify(allVerified)}\n\nRepo map:\n${JSON.stringify(repoMap)}`,
   { label: 'synthesize-review', phase: 'Synthesize', schema: REVIEW_REPORT_SCHEMA },
 )
 

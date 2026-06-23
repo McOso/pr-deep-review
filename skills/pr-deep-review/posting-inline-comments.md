@@ -26,6 +26,25 @@ Notes / gotchas:
 - For a multi-line range use `start_line` + `line` (+ `start_side`/`side`).
 - Single one-off inline comment (alternative): `gh api --method POST repos/<owner>/<repo>/pulls/<PR>/comments -f body=... -f commit_id=<sha> -f path=... -F line=<n> -f side=RIGHT`.
 
+## Inline comment body format (succinct + structured)
+
+The workflow already formats each `inlineComments[].body` as succinct markdown in a fixed structure — post it verbatim. For reference, every body looks like:
+
+````markdown
+**<Issue name>** · <Severity>
+`path/to/file.ts:42`
+
+<1–2 sentence light description of the issue>
+
+**Fix:** <recommended solution>
+
+```ts
+// optional snippet — include only when it clarifies the fix
+```
+````
+
+Severity is one of `Critical`/`High`/`Medium`/`Low`/`Info`. The `path:line` is kept in the body for context (notification emails, out-of-thread views) even though the API also anchors the thread to that line. Keep bodies tight — no multi-paragraph prose and no automated-review footer on inline comments (that note lives only on the summary). If you ever hand-write a comment, match this structure.
+
 ## Build the review JSON with a small heredoc (no jq required)
 
 Prefer writing the JSON via a Python one-liner that reads the workflow's `inlineComments` array you saved to a file, e.g.:
